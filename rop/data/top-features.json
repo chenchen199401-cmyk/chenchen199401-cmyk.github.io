@@ -1,0 +1,64 @@
+{
+  "features": [
+    {
+      "name": "ges_age_clean",
+      "rank": 1
+    },
+    {
+      "name": "total_ox_time",
+      "rank": 2
+    },
+    {
+      "name": "birth_weight_clean",
+      "rank": 3
+    },
+    {
+      "name": "dx_broncho_pulmonary",
+      "rank": 4
+    },
+    {
+      "name": "dx_anemia",
+      "rank": 5
+    },
+    {
+      "name": "hemoglobin_avg",
+      "rank": 6
+    },
+    {
+      "name": "altitude",
+      "rank": 7
+    },
+    {
+      "name": "dx_heart",
+      "rank": 8
+    },
+    {
+      "name": "apgar_1m_clean",
+      "rank": 9
+    },
+    {
+      "name": "dx_intracranial_hemorrhage",
+      "rank": 10
+    },
+    {
+      "name": "dx_resp_failure",
+      "rank": 11
+    },
+    {
+      "name": "dx_thyroid",
+      "rank": 12
+    },
+    {
+      "name": "chan_ci",
+      "rank": 13
+    },
+    {
+      "name": "dx_hyperbilirubin",
+      "rank": 14
+    },
+    {
+      "name": "dx_pneumonia",
+      "rank": 15
+    }
+  ]
+}

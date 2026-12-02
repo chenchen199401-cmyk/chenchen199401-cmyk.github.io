@@ -1,0 +1,148 @@
+{
+  "best_test": {
+    "model": "ebm",
+    "auc": 0.8631
+  },
+  "models": [
+    {
+      "model": "ebm",
+      "display": "EBM (GA²M)",
+      "auc_mean": 0.8643,
+      "auc_std": 0.0291,
+      "auc_ci95_lo": 0.8388,
+      "auc_ci95_hi": 0.8898,
+      "pr_auc_mean": 0.7779,
+      "test_auc": 0.8631,
+      "test_pr_auc": 0.7413,
+      "ici": 0.0266,
+      "oe_ratio": 1.0022,
+      "brier": 0.1285,
+      "threshold_transfer": "良好"
+    },
+    {
+      "model": "logistic_l1",
+      "display": "Logistic-L1",
+      "auc_mean": 0.8566,
+      "auc_std": 0.0252,
+      "auc_ci95_lo": 0.8346,
+      "auc_ci95_hi": 0.8786,
+      "pr_auc_mean": 0.7638,
+      "test_auc": 0.8533,
+      "test_pr_auc": 0.7193,
+      "ici": 0.0882,
+      "oe_ratio": 0.7961,
+      "brier": 0.144,
+      "threshold_transfer": "良好"
+    },
+    {
+      "model": "logistic_en",
+      "display": "Logistic-EN",
+      "auc_mean": 0.8564,
+      "auc_std": 0.0252,
+      "auc_ci95_lo": 0.8343,
+      "auc_ci95_hi": 0.8785,
+      "pr_auc_mean": 0.7633,
+      "test_auc": 0.8523,
+      "test_pr_auc": 0.7182,
+      "ici": 0.0881,
+      "oe_ratio": 0.7964,
+      "brier": 0.144,
+      "threshold_transfer": "良好"
+    },
+    {
+      "model": "logistic_l2",
+      "display": "Logistic-L2",
+      "auc_mean": 0.856,
+      "auc_std": 0.025,
+      "auc_ci95_lo": 0.8341,
+      "auc_ci95_hi": 0.878,
+      "pr_auc_mean": 0.7628,
+      "test_auc": 0.8512,
+      "test_pr_auc": 0.7157,
+      "ici": 0.0879,
+      "oe_ratio": 0.7967,
+      "brier": 0.144,
+      "threshold_transfer": "良好"
+    },
+    {
+      "model": "rf",
+      "display": "Random Forest",
+      "auc_mean": 0.8667,
+      "auc_std": 0.0265,
+      "auc_ci95_lo": 0.8434,
+      "auc_ci95_hi": 0.89,
+      "pr_auc_mean": 0.7854,
+      "test_auc": 0.8496,
+      "test_pr_auc": 0.713,
+      "ici": 0.0917,
+      "oe_ratio": 0.8709,
+      "brier": 0.041,
+      "threshold_transfer": "严重失配"
+    },
+    {
+      "model": "xgb",
+      "display": "XGBoost",
+      "auc_mean": 0.8636,
+      "auc_std": 0.0263,
+      "auc_ci95_lo": 0.8405,
+      "auc_ci95_hi": 0.8867,
+      "pr_auc_mean": 0.78,
+      "test_auc": 0.8417,
+      "test_pr_auc": 0.6946,
+      "ici": 0.0107,
+      "oe_ratio": 0.985,
+      "brier": 0.0273,
+      "threshold_transfer": "严重失配"
+    },
+    {
+      "model": "cnb",
+      "display": "ComplementNB",
+      "auc_mean": 0.805,
+      "auc_std": 0.0339,
+      "auc_ci95_lo": 0.7753,
+      "auc_ci95_hi": 0.8348,
+      "pr_auc_mean": 0.6916,
+      "test_auc": 0.7861,
+      "test_pr_auc": 0.6399,
+      "ici": 0.1229,
+      "oe_ratio": 0.7373,
+      "brier": 0.1797,
+      "threshold_transfer": "基线判别力低"
+    }
+  ],
+  "ebm_thresholds": [
+    {
+      "target": "≥95%",
+      "threshold": 0.1569,
+      "sens": 0.9452,
+      "spec": 0.6071,
+      "ppv": 0.5565,
+      "npv": 0.9551,
+      "f1": 0.7005,
+      "mcc": 0.5315,
+      "confusion": "69/55/4/85"
+    },
+    {
+      "target": "≥90% (推荐)",
+      "threshold": 0.1911,
+      "sens": 0.9452,
+      "spec": 0.6714,
+      "ppv": 0.6,
+      "npv": 0.9592,
+      "f1": 0.734,
+      "mcc": 0.5872,
+      "confusion": "69/46/4/94"
+    },
+    {
+      "target": "≥80%",
+      "threshold": 0.2773,
+      "sens": 0.8493,
+      "spec": 0.7357,
+      "ppv": 0.6263,
+      "npv": 0.9035,
+      "f1": 0.7209,
+      "mcc": 0.5567,
+      "confusion": "62/37/11/103"
+    }
+  ]
+}

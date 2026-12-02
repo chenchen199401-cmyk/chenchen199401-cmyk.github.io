@@ -1,0 +1,18 @@
+{
+  "n_raw": 1607,
+  "n_unique_sid": 1560,
+  "n_excluded_missing_rop": 144,
+  "n_modeling": 1416,
+  "n_pos": 488,
+  "n_neg": 928,
+  "pos_rate": 0.3446,
+  "split": {
+    "train": 990,
+    "val": 213,
+    "test": 213,
+    "test_pos": 73,
+    "test_neg": 140
+  },
+  "n_features": 32,
+  "epv": 15.25
+}

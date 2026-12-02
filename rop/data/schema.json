@@ -1,0 +1,260 @@
+{
+  "features": [
+    {
+      "name": "ges_age_clean",
+      "type": "numeric",
+      "min": 24.0,
+      "max": 36.9,
+      "median": 33.3,
+      "description": "胎龄（周）"
+    },
+    {
+      "name": "birth_weight_clean",
+      "type": "numeric",
+      "min": 0.5,
+      "max": 4.5,
+      "median": 1.98,
+      "description": "出生体重（校正后）（kg）"
+    },
+    {
+      "name": "birth_weight",
+      "type": "numeric",
+      "min": 0.5,
+      "max": 4.5,
+      "median": 1.98,
+      "description": "出生体重（原始）（kg）"
+    },
+    {
+      "name": "mother_age",
+      "type": "numeric",
+      "min": 16,
+      "max": 48,
+      "median": 29.9,
+      "description": "母亲年龄（岁）"
+    },
+    {
+      "name": "dmode_vag",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 1,
+      "description": "分娩方式（阴道产）"
+    },
+    {
+      "name": "total_ox_time",
+      "type": "numeric",
+      "min": 0,
+      "max": 260,
+      "median": 7.0,
+      "description": "总吸氧时长（h）"
+    },
+    {
+      "name": "altitude",
+      "type": "numeric",
+      "min": 400,
+      "max": 3500,
+      "median": 1890.0,
+      "description": "出生海拔（m）"
+    },
+    {
+      "name": "hemoglobin_avg",
+      "type": "numeric",
+      "min": 60,
+      "max": 220,
+      "median": 134.9,
+      "description": "住院期间平均血红蛋白（g/L）"
+    },
+    {
+      "name": "apgar_1m_clean",
+      "type": "numeric",
+      "min": 0,
+      "max": 10,
+      "median": 7.0,
+      "description": "Apgar 1 分钟评分（分）"
+    },
+    {
+      "name": "apgar_5m_clean",
+      "type": "numeric",
+      "min": 0,
+      "max": 10,
+      "median": 8.0,
+      "description": "Apgar 5 分钟评分（分）"
+    },
+    {
+      "name": "apgar_10m_clean",
+      "type": "numeric",
+      "min": 0,
+      "max": 10,
+      "median": 8.0,
+      "description": "Apgar 10 分钟评分（分）"
+    },
+    {
+      "name": "yun_ci",
+      "type": "integer",
+      "min": 1,
+      "max": 10,
+      "median": 2,
+      "description": "孕次（次）"
+    },
+    {
+      "name": "chan_ci",
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "median": 2,
+      "description": "产次（次）"
+    },
+    {
+      "name": "tai_ci",
+      "type": "integer",
+      "min": 1,
+      "max": 8,
+      "median": 1,
+      "description": "胎次（次）"
+    },
+    {
+      "name": "yang_zao",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "羊水早破"
+    },
+    {
+      "name": "gong_zao",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "宫口早开"
+    },
+    {
+      "name": "gong_po",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "宫内窘迫"
+    },
+    {
+      "name": "dx_broncho_pulmonary",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "支气管肺发育不良 (BPD)"
+    },
+    {
+      "name": "dx_anemia",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "贫血"
+    },
+    {
+      "name": "dx_heart",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 1,
+      "description": "心脏病"
+    },
+    {
+      "name": "dx_pneumonia",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "肺炎"
+    },
+    {
+      "name": "dx_resp_distress",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "呼吸窘迫综合征 (RDS)"
+    },
+    {
+      "name": "dx_resp_failure",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "呼吸衰竭"
+    },
+    {
+      "name": "dx_thyroid",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "甲状腺疾病"
+    },
+    {
+      "name": "dx_encephalopathy",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "脑病"
+    },
+    {
+      "name": "dx_hyperbilirubin",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "高胆红素血症"
+    },
+    {
+      "name": "dx_pulm_hypertension",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "肺动脉高压"
+    },
+    {
+      "name": "dx_intracranial_hemorrhage",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "颅内出血"
+    },
+    {
+      "name": "ng_汉",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 1,
+      "description": "汉族"
+    },
+    {
+      "name": "ng_彝",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "彝族"
+    },
+    {
+      "name": "ng_白",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "白族"
+    },
+    {
+      "name": "ng_其他",
+      "type": "binary",
+      "min": 0,
+      "max": 1,
+      "median": 0,
+      "description": "其他民族"
+    }
+  ]
+}

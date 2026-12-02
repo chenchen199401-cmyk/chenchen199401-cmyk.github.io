@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>临床预测工作台 — 云南高海拔少数民族 ROP 风险预测平台</title>
+  <link rel="stylesheet" href="./static/style.css">
+  <script src="./static/echarts.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js';document.head.appendChild(s);"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href="./index.html" class="site-title">
+        <span class="title-icon">✦</span> 云南高海拔 ROP 风险预测平台
+      </a>
+      <button class="nav-toggle" aria-label="切换导航"><span></span><span></span><span></span></button>
+      <nav class="site-nav">
+        <ul>
+          <li><a href="./index.html">研究总览</a></li>
+          <li><a href="./eval_workbench.html">📊 模型评估工作台</a></li>
+          <li><a href="./predict_workbench.html" class="active">🩺 临床预测工作台</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- Clinical Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-inner">
+          <div>
+            <div class="hero-badges">
+              <span class="hero-pill">🩺 32 项临床预测因子</span>
+              <span class="hero-pill">⚡ EBM · Logistic-L1 · DIGIROP</span>
+              <span class="hero-pill">🎯 三档灵敏度筛查阈值</span>
+            </div>
+            <h1>ROP 临床风险预测工作台</h1>
+            <p>Schema 驱动动态分组表单 · 缺省自动中位数填补 · 实时半圆风险仪表盘与单病例局部归因解释</p>
+          </div>
+          <div class="hero-cta-group">
+            <a href="./eval_workbench.html" class="btn-hero-ghost">📊 查看 11 页签评估表现</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="wb-demo-badge">
+        <span>⚠️</span>
+        <div>
+          <strong>演示权重与医学免责声明</strong>：当前 <code>EBM</code> 与 <code>Logistic-L1</code> 使用基于论文系数构建的<strong>教学演示权重</strong>（<code>DIGIROP-Birth</code> 为论文表 7 精确重拟合公式）；后续接入真实 <code>model_weights.json</code> 即可零改动替换。本工具仅供科研验证与教学演示，不可替代眼科医师诊断。
+        </div>
+      </div>
+
+      <!-- Unified Compact Controls Card -->
+      <section class="pw-toolbar-card">
+        <div class="pw-controls">
+          <div class="pw-ctrl-group">
+            <label for="model-sel">预测模型</label>
+            <select id="model-sel" onchange="_onControlChanged()"></select>
+          </div>
+
+          <div class="pw-mode-switch">
+            <button type="button" id="mode-full" class="active" onclick="_setMode('full')">全部 32 特征</button>
+            <button type="button" id="mode-topk" onclick="_setMode('topk')">精简 Top-K</button>
+          </div>
+
+          <span id="topk-ctl" style="display:none;font-size:.82rem;">
+            Top-K: <input type="range" id="topk-range" min="4" max="15" value="6" oninput="_setTopK(this.value)" style="accent-color:var(--color-primary);vertical-align:middle;">
+            <strong id="topk-val">6</strong>
+          </span>
+
+          <div class="pw-threshold-row">
+            <label for="threshold-range">决策阈值 τ</label>
+            <input type="range" id="threshold-range" min="0.05" max="0.80" step="0.0001" value="0.1911" oninput="_setThreshold(this.value, null)">
+            <span class="pw-threshold-val" id="threshold-val">0.1911</span>
+          </div>
+        </div>
+
+        <div class="pw-divider"></div>
+
+        <div class="pw-sub-row">
+          <div class="pw-preset-bar" id="pw-preset-bar">
+            <span style="font-weight:700;color:var(--color-text);">🎯 筛查档位：</span>
+          </div>
+          <div class="pw-quick" id="pw-demo-bar">
+            <span style="font-weight:700;color:var(--color-text);">🧪 虚拟教学病例：</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="pw-sample-banner" id="sample-banner">
+        <div class="pw-banner-grid" id="sample-banner-content"></div>
+      </div>
+
+      <!-- Two-Column Workstation (Sticky Right Result Panel) -->
+      <div class="pw-layout">
+        <div class="pw-panel">
+          <div id="pw-form"><div class="pw-empty-hint">正在加载 32 项 ROP 输入特征 Schema…</div></div>
+          <div class="pw-actions">
+            <button type="button" class="btn btn-primary" id="predict-btn" onclick="_doPredict()">🚀 立即预测</button>
+            <button type="button" class="btn btn-secondary" onclick="_clearForm(false)">重置表单</button>
+          </div>
+          <div class="pw-imputed" id="imputed-notice"></div>
+        </div>
+
+        <div class="pw-panel pw-result-sticky" id="pw-results">
+          <div class="pw-empty-hint">
+            <span class="pw-empty-icon">🩺</span>
+            点击上方任意「虚拟教学病例」一键试算，<br>或在左侧输入临床参数后点击「立即预测」
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>云南高海拔地区少数民族 ROP 临床风险预测工作台</p>
+      <p class="footer-meta">Zero-Backend Browser Inference · Powered by Apache ECharts v5 · Research Use Only</p>
+    </div>
+  </footer>
+
+  <script>
+    window.PORTAL_CONFIG = window.PORTAL_CONFIG || {
+      mode: 'static',
+      dataDir: './data',
+      apiBase: '/api/s3'
+    };
+
+    var _LABELS = null;
+    var _SCHEMA = null;
+    var _MANIFEST = null;
+    var _WEIGHTS = null;
+    var _TOP_FEATURES = null;
+    var _DEMO_CASES = [];
+    var _CURRENT_MODE = 'full';
+    var _CURRENT_TOPK = 6;
+    var _CURRENT_THRESHOLD = 0.1911;
+    var _IMPUTED_SET = new Set();
+    var _RADIO_GROUPS = [];
+    var _LABEL_MAP = {};
+    var _LIVE_VALUES = {};        // Preserves typed/loaded values across Full <-> Top-K switches
+    var _HAS_PREDICTED = false;
+    var _GAUGE_CHART = null;
+    var _DRIVER_CHART = null;
+
+    var _GROUP_ICONS = {
+      '基本信息': '👶',
+      '氧疗与高原暴露': '💨',
+      '实验室与阿氏评分': '🩸',
+      '合并症与基础疾病': '🏥',
+      '妊娠期因素': '🤰'
+    };
+
+    function _fetchJson(name, query) {
+      var cfg = window.PORTAL_CONFIG;
+      var url = cfg.mode === 'static'
+        ? (cfg.dataDir + '/' + name + '.json')
+        : (cfg.apiBase + '/' + name + (query || ''));
+      return fetch(url).then(function(r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' (' + url + ')');
+        return r.json();
+      }).then(function(j) {
+        return (j && typeof j === 'object' && 'success' in j && 'data' in j) ? j.data : j;
+      });
+    }
+
+    function _init() {
+      Promise.all([
+        _fetchJson('feature-labels'),
+        _fetchJson('schema'),
+        _fetchJson('manifest'),
+        _fetchJson('model_weights').catch(function() { return null; }),
+        _fetchJson('demo_cases').catch(function() { return { cases: [] }; })
+      ]).then(function(res) {
+        _LABELS = res[0];
+        _SCHEMA = res[1];
+        _MANIFEST = res[2] || {};
+        _WEIGHTS = res[3] || null;
+        _DEMO_CASES = (res[4] && res[4].cases) || [];
+
+        (_LABELS.features || []).forEach(function(f) { _LABEL_MAP[f.name] = f.label || f.name; });
+        _RADIO_GROUPS = _LABELS.radio_groups || [];
+
+        if (_MANIFEST.default_threshold != null) {
+          _CURRENT_THRESHOLD = +_MANIFEST.default_threshold;
+          document.getElementById('threshold-range').value = _CURRENT_THRESHOLD;
+          document.getElementById('threshold-val').textContent = _CURRENT_THRESHOLD.toFixed(4);
+        }
+        _renderThresholdPresets();
+        _renderDemoButtons();
+        _populateModelSelect();
+        _buildForm();
+      }).catch(function(e) {
+        document.getElementById('pw-form').innerHTML =
+          '<div class="pw-empty-hint" style="color:#dc2626">加载失败：' + e.message + '</div>';
+      });
+    }
+
+    function _renderThresholdPresets() {
+      var bar = document.getElementById('pw-preset-bar');
+      var presets = _MANIFEST.threshold_presets || [];
+      if (!presets.length) { bar.style.display = 'none'; return; }
+      presets.forEach(function(p) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pw-preset-btn' + (Math.abs(p.threshold - _CURRENT_THRESHOLD) < 0.001 ? ' active' : '');
+        btn.dataset.presetId = p.id;
+        btn.title = p.note || '';
+        btn.textContent = p.label + ' · ' + p.threshold.toFixed(4);
+        btn.addEventListener('click', function() { _setThreshold(p.threshold, p.id); });
+        bar.appendChild(btn);
+      });
+    }
+
+    function _renderDemoButtons() {
+      var bar = document.getElementById('pw-demo-bar');
+      if (!_DEMO_CASES.length) { bar.style.display = 'none'; return; }
+      _DEMO_CASES.forEach(function(c) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pw-demo-btn';
+        btn.textContent = c.name;
+        btn.title = c.summary;
+        btn.addEventListener('click', function() { _loadDemoCase(c); });
+        bar.appendChild(btn);
+      });
+    }
+
+    function _loadDemoCase(c) {
+      _LIVE_VALUES = Object.assign({}, c.features || {});
+      _applyLiveValuesToDom();
+      document.getElementById('sample-banner-content').innerHTML =
+        '<div><strong>已载入：</strong>' + c.name + '（' + c.badge + '）</div>' +
+        '<div>' + c.summary + '</div>';
+      document.getElementById('sample-banner').classList.add('show');
+      _doPredict();
+    }
+
+    function _populateModelSelect() {
+      var sel = document.getElementById('model-sel');
+      sel.innerHTML = '';
+      var models = _MANIFEST.models || (_WEIGHTS ? Object.keys(_WEIGHTS.models || {}) : ['ebm', 'logistic_l1']);
+      var primary = _MANIFEST.primary_model || models[0];
+      models.forEach(function(m) {
+        var spec = _WEIGHTS && _WEIGHTS.models && _WEIGHTS.models[m];
+        var opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = (spec && spec.label) ? spec.label : (m + (m === primary ? ' (主模型)' : ''));
+        if (m === primary) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      if (models.length > 1) {
+        var allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = '🔀 全部模型对比与共识 (' + models.length + ')';
+        sel.appendChild(allOpt);
+      }
+    }
+
+    function _onControlChanged() {
+      if (_HAS_PREDICTED) _doPredict();
+    }
+
+    function _syncDomToLiveValues() {
+      document.querySelectorAll('[data-feat]').forEach(function(el) {
+        if (el.value === '') { delete _LIVE_VALUES[el.dataset.feat]; }
+        else { _LIVE_VALUES[el.dataset.feat] = +el.value; }
+      });
+      _RADIO_GROUPS.forEach(function(rg) {
+        var sel = document.querySelector('input[name="pw-rg-' + rg.key + '"]:checked');
+        if (sel) {
+          (rg.options || []).forEach(function(o) { _LIVE_VALUES[o.value] = (o.value === sel.value) ? 1 : 0; });
+        }
+      });
+    }
+
+    function _applyLiveValuesToDom() {
+      document.querySelectorAll('[data-feat]').forEach(function(el) {
+        var v = _LIVE_VALUES[el.dataset.feat];
+        el.value = (v !== undefined && v !== null) ? v : '';
+        el.classList.toggle('has-val', el.value !== '');
+      });
+      _RADIO_GROUPS.forEach(function(rg) {
+        var matched = false;
+        (rg.options || []).forEach(function(o) {
+          if (_LIVE_VALUES[o.value] === 1) {
+            var r = document.querySelector('input[name="pw-rg-' + rg.key + '"][value="' + o.value + '"]');
+            if (r) { r.checked = true; matched = true; }
+          }
+        });
+        if (!matched && rg.default) {
+          var d = document.querySelector('input[name="pw-rg-' + rg.key + '"][value="' + rg.default + '"]');
+          if (d) d.checked = true;
+        }
+      });
+    }
+
+    function _setMode(mode) {
+      _syncDomToLiveValues();
+      _CURRENT_MODE = mode;
+      document.getElementById('mode-full').classList.toggle('active', mode === 'full');
+      document.getElementById('mode-topk').classList.toggle('active', mode === 'topk');
+      document.getElementById('topk-ctl').style.display = mode === 'topk' ? 'inline' : 'none';
+      _buildForm();
+    }
+
+    function _setTopK(k) {
+      _syncDomToLiveValues();
+      _CURRENT_TOPK = +k;
+      document.getElementById('topk-val').textContent = k;
+      _buildForm();
+    }
+
+    function _setThreshold(v, presetId) {
+      _CURRENT_THRESHOLD = +v;
+      document.getElementById('threshold-range').value = _CURRENT_THRESHOLD;
+      document.getElementById('threshold-val').textContent = _CURRENT_THRESHOLD.toFixed(4);
+      document.querySelectorAll('.pw-preset-btn').forEach(function(b) {
+        b.classList.toggle('active', presetId ? b.dataset.presetId === presetId : false);
+      });
+      if (_HAS_PREDICTED) _doPredict();
+    }
+
+    function _buildForm() {
+      if (!_LABELS) return;
+      var allFeatures = _LABELS.features || [];
+      if (_CURRENT_MODE === 'topk') {
+        var p = _TOP_FEATURES ? Promise.resolve(_TOP_FEATURES) : _fetchJson('top-features').then(function(d) { _TOP_FEATURES = d; return d; });
+        p.then(function(d) {
+          var names = new Set((d.features || []).slice(0, _CURRENT_TOPK).map(function(f) { return f.name; }));
+          _renderGroups(allFeatures.filter(function(f) { return names.has(f.name); }));
+        }).catch(function() { _renderGroups(allFeatures.slice(0, _CURRENT_TOPK)); });
+      } else {
+        _renderGroups(allFeatures);
+      }
+    }
+
+    function _renderGroups(features) {
+      var radioFeatureSet = new Set();
+      _RADIO_GROUPS.forEach(function(rg) {
+        (rg.options || []).forEach(function(o) { radioFeatureSet.add(o.value); });
+      });
+
+      var groups = {};
+      (_LABELS.groups_order || []).forEach(function(g) { groups[g] = []; });
+      features.forEach(function(f) {
+        if (radioFeatureSet.has(f.name)) return;
+        var g = f.group || '临床指标';
+        if (!groups[g]) groups[g] = [];
+        groups[g].push(f);
+      });
+
+      var html = '';
+      if (_CURRENT_MODE === 'full') {
+        _RADIO_GROUPS.forEach(function(rg) {
+          html += '<div class="pw-group">' +
+            '<div class="pw-group-header" onclick="this.parentElement.classList.toggle(\'collapsed\')">' +
+              '<span class="pw-group-title">🧬 ' + rg.title + '</span>' +
+              '<span class="pw-group-count">4 选 1</span>' +
+            '</div>' +
+            '<div class="pw-group-body"><div class="pw-radio-row">';
+          (rg.options || []).forEach(function(o) {
+            var chk = o.value === rg.default ? ' checked' : '';
+            html += '<label class="pw-radio-pill"><input type="radio" name="pw-rg-' + rg.key + '" value="' + o.value + '"' + chk + '> ' + o.label + '</label>';
+          });
+          html += '</div></div></div>';
+        });
+      }
+
+      Object.keys(groups).forEach(function(g) {
+        if (!groups[g].length) return;
+        var icon = _GROUP_ICONS[g] || '📋';
+        html += '<div class="pw-group">' +
+          '<div class="pw-group-header" onclick="this.parentElement.classList.toggle(\'collapsed\')">' +
+            '<span class="pw-group-title">' + icon + ' ' + g + '</span>' +
+            '<span class="pw-group-count">' + groups[g].length + ' 项</span>' +
+          '</div>' +
+          '<div class="pw-group-body"><div class="pw-field-grid">';
+        groups[g].forEach(function(f) { html += _renderField(f); });
+        html += '</div></div></div>';
+      });
+
+      document.getElementById('pw-form').innerHTML = html;
+      _applyLiveValuesToDom();
+      document.querySelectorAll('[data-feat]').forEach(function(el) {
+        el.addEventListener('input', function() { el.classList.toggle('has-val', el.value !== ''); _syncDomToLiveValues(); });
+        el.addEventListener('change', function() { el.classList.toggle('has-val', el.value !== ''); _syncDomToLiveValues(); });
+      });
+    }
+
+    function _renderField(f) {
+      var lb = (f.label || f.name) + (f.unit ? ' <span class="pw-unit">(' + f.unit + ')</span>' : '');
+      if (f.values) {
+        var opts = '<option value="">— 缺省（中位数=' + (f.values[String(f.median)] || f.median) + '）</option>';
+        Object.keys(f.values).forEach(function(k) { opts += '<option value="' + k + '">' + f.values[k] + '</option>'; });
+        return '<div class="pw-field"><label>' + lb + '</label><select data-feat="' + f.name + '">' + opts + '</select></div>';
+      }
+      var step = f.type === 'integer' ? '1' : 'any';
+      var ph = f.median != null ? ('中位数 ' + f.median) : '';
+      return '<div class="pw-field"><label>' + lb + '</label>' +
+        '<input type="number" step="' + step + '" min="' + (f.min != null ? f.min : '') + '" max="' + (f.max != null ? f.max : '') + '" placeholder="' + ph + '" data-feat="' + f.name + '"></div>';
+    }
+
+    function _collectInputs() {
+      _syncDomToLiveValues();
+      var inputs = Object.assign({}, _LIVE_VALUES);
+      _IMPUTED_SET = new Set();
+      (_SCHEMA.features || []).forEach(function(f) {
+        if (inputs[f.name] === null || inputs[f.name] === undefined || inputs[f.name] === '' || Number.isNaN(+inputs[f.name])) {
+          inputs[f.name] = f.median != null ? +f.median : 0;
+          _IMPUTED_SET.add(f.name);
+        } else {
+          inputs[f.name] = +inputs[f.name];
+        }
+      });
+      return inputs;
+    }
+
+    function _sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+    function _binIndex(cuts, val) {
+      for (var i = 0; i < cuts.length; i++) {
+        if (val <= cuts[i]) return i;
+      }
+      return cuts.length;
+    }
+
+    function _predictStaticSingle(modelName, modelSpec, inputs, threshold) {
+      var logit = +(modelSpec.intercept || 0);
+      var drivers = [];
+
+      if (modelSpec.kind === 'logistic') {
+        Object.keys(modelSpec.coef || {}).forEach(function(fname) {
+          var x = +(inputs[fname] || 0);
+          var mu = modelSpec.mean && modelSpec.mean[fname] != null ? +modelSpec.mean[fname] : 0;
+          var sd = modelSpec.scale && modelSpec.scale[fname] != null ? +modelSpec.scale[fname] : 1;
+          var contrib = ((x - mu) / (sd || 1)) * (+modelSpec.coef[fname]);
+          logit += contrib;
+          if (Math.abs(contrib) > 1e-6) {
+            drivers.push({ feature: _LABEL_MAP[fname] || fname, contribution: contrib });
+          }
+        });
+      } else if (modelSpec.kind === 'ebm') {
+        (modelSpec.terms || []).forEach(function(term) {
+          var contrib = 0;
+          if (term.features.length === 1) {
+            var v = +(inputs[term.features[0]] || 0);
+            var idx = _binIndex(term.cuts || [], v);
+            contrib = +(term.scores[Math.min(idx, term.scores.length - 1)] || 0);
+          } else if (term.features.length === 2) {
+            var v1 = +(inputs[term.features[0]] || 0);
+            var v2 = +(inputs[term.features[1]] || 0);
+            var i1 = _binIndex(term.cuts_1 || [], v1);
+            var i2 = _binIndex(term.cuts_2 || [], v2);
+            var row = term.scores[Math.min(i1, term.scores.length - 1)] || [];
+            contrib = +(row[Math.min(i2, row.length - 1)] || 0);
+          }
+          logit += contrib;
+          var dispName = term.features.map(function(f) { return _LABEL_MAP[f] || f; }).join(' × ');
+          if (Math.abs(contrib) > 1e-6) drivers.push({ feature: dispName, contribution: contrib });
+        });
+      }
+
+      var prob = _sigmoid(logit);
+      drivers.sort(function(a, b) { return Math.abs(b.contribution) - Math.abs(a.contribution); });
+      return { prob: prob, label: prob >= threshold ? 1 : 0, top_drivers: drivers.slice(0, 8), is_demo: !!modelSpec.is_demo, display: modelSpec.label || modelName };
+    }
+
+    function _runStaticPredict(model, inputs, threshold) {
+      var allModels = (_WEIGHTS && _WEIGHTS.models) || {};
+      var primary = _MANIFEST.primary_model || Object.keys(allModels)[0];
+      if (model === 'all') {
+        var preds = {}, posVotes = 0, keys = Object.keys(allModels);
+        keys.forEach(function(k) {
+          var r = _predictStaticSingle(k, allModels[k], inputs, threshold);
+          preds[k] = { prob: r.prob, label: r.label, display: r.display, is_demo: r.is_demo };
+          if (r.label === 1) posVotes++;
+        });
+        var verdict = (posVotes === 0 || posVotes === keys.length) ? 'unanimous'
+                    : (posVotes >= Math.ceil(keys.length * 0.67) || posVotes <= Math.floor(keys.length * 0.33)) ? 'majority' : 'split';
+        return { model_used: 'all', primary_model: primary, threshold: threshold, predictions: preds, consensus: { positive_votes: posVotes, total: keys.length, verdict: verdict } };
+      }
+      var m = model || primary;
+      return { model_used: m, primary_model: primary, threshold: threshold, predictions: _predictStaticSingle(m, allModels[m], inputs, threshold) };
+    }
+
+    function _doPredict() {
+      var btn = document.getElementById('predict-btn');
+      btn.disabled = true;
+      var inputs = _collectInputs();
+      var model = document.getElementById('model-sel').value || null;
+      var threshold = _CURRENT_THRESHOLD;
+      try {
+        var data = _runStaticPredict(model, inputs, threshold);
+        _HAS_PREDICTED = true;
+        _renderResults(data);
+      } catch (e) {
+        document.getElementById('pw-results').innerHTML = '<div class="pw-empty-hint" style="color:#dc2626">❌ ' + e.message + '</div>';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function _renderResults(data) {
+      var html = (data.model_used === 'all') ? _renderAllModels(data) : _renderSingle(data);
+      var impEl = document.getElementById('imputed-notice');
+      if (_IMPUTED_SET.size > 0) {
+        var list = Array.from(_IMPUTED_SET).slice(0, 6).map(function(k) { return _LABEL_MAP[k] || k; }).join('、');
+        var more = _IMPUTED_SET.size > 6 ? (' 等 ' + _IMPUTED_SET.size + ' 项') : '';
+        impEl.textContent = '⚠ 未填写的 ' + _IMPUTED_SET.size + ' 项特征已自动用训练集中位数填充（' + list + more + '）';
+        impEl.classList.add('show');
+      } else {
+        impEl.textContent = '';
+        impEl.classList.remove('show');
+      }
+      document.getElementById('pw-results').innerHTML = html;
+
+      if (data.model_used !== 'all' && data.predictions) {
+        _renderGauge(data.predictions.prob, data.threshold);
+        if (data.predictions.top_drivers && data.predictions.top_drivers.length) {
+          _renderDrivers(data.predictions.top_drivers);
+        }
+      }
+    }
+
+    function _renderSingle(data) {
+      var p = data.predictions;
+      var thr = data.threshold;
+      var cls = p.label === 1 ? (p.prob >= thr + 0.15 ? 'pos' : 'neu') : 'neg';
+      var verdict = p.label === 1 ? '阳性 · ROP 高风险' : '阴性 · ROP 低风险';
+      var triage = p.label === 1 ? '临床建议：优先安排宽视野眼底筛查与密切随访' : '临床建议：按早产儿常规眼底筛查计划随访';
+      var tag = p.is_demo ? '<span class="pw-demo-tag">演示权重</span>' : '<span class="pw-prim-tag">论文精确公式</span>';
+
+      var html = '<div class="pw-prob-card ' + cls + '">' +
+        '<div>' +
+          '<div class="pw-prob-label">' + verdict + ' ' + tag + '</div>' +
+          '<div class="pw-prob-sub">P(ROP) = <strong>' + p.prob.toFixed(4) + '</strong> · 阈值 τ = ' + thr.toFixed(4) + ' · 模型 <strong>' + data.model_used + '</strong></div>' +
+          '<div class="pw-triage-tip">' + triage + '</div>' +
+        '</div>' +
+        '<div class="pw-prob-num">' + (p.prob * 100).toFixed(1) + '%</div>' +
+      '</div>';
+
+      html += '<div id="pw-gauge-chart" class="pw-gauge-box"></div>';
+
+      if (p.top_drivers && p.top_drivers.length) {
+        html += '<div class="pw-drivers-title"><span>单病例局部驱动因子（Top 8）</span><span style="font-size:.73rem;color:var(--color-text-secondary);font-weight:500;">🔴 增险 / 🔵 降险</span></div>' +
+          '<div id="pw-drivers-chart" class="pw-drivers-chart"></div>';
+      }
+      return html;
+    }
+
+    function _renderGauge(prob, thr) {
+      var el = document.getElementById('pw-gauge-chart');
+      if (!el || typeof echarts === 'undefined') return;
+      if (_GAUGE_CHART) _GAUGE_CHART.dispose();
+      var chart = echarts.init(el);
+      _GAUGE_CHART = chart;
+      var t1 = Math.max(0.05, Math.min(0.85, thr));
+      var t2 = Math.min(0.95, t1 + 0.15);
+      var valColor = prob >= t2 ? '#dc2626' : (prob >= t1 ? '#d97706' : '#059669');
+      chart.setOption({
+        series: [{
+          type: 'gauge',
+          startAngle: 180,
+          endAngle: 0,
+          min: 0,
+          max: 100,
+          splitNumber: 5,
+          radius: '96%',
+          center: ['50%', '64%'],
+          axisLine: {
+            lineStyle: {
+              width: 15,
+              color: [[t1, '#10b981'], [t2, '#f59e0b'], [1, '#ef4444']]
+            }
+          },
+          pointer: { length: '64%', width: 5, offsetCenter: [0, '-4%'], itemStyle: { color: '#0f172a' } },
+          anchor: { show: true, showAbove: true, size: 10, itemStyle: { color: '#0f172a', borderWidth: 2, borderColor: '#fff' } },
+          axisTick: { distance: -15, length: 5, lineStyle: { color: '#fff', width: 1.5 } },
+          splitLine: { distance: -15, length: 15, lineStyle: { color: '#fff', width: 2 } },
+          axisLabel: { color: '#64748b', distance: 20, fontSize: 10, formatter: '{value}%' },
+          title: { offsetCenter: [0, '44%'], fontSize: 11, color: '#64748b', fontWeight: 600 },
+          detail: {
+            valueAnimation: true, fontSize: 18, fontWeight: 800, color: valColor,
+            offsetCenter: [0, '22%'], formatter: function(v) { return v.toFixed(1) + '%'; }
+          },
+          data: [{ value: +(prob * 100).toFixed(2), name: '当前阈值分界 τ = ' + (thr * 100).toFixed(1) + '%' }]
+        }]
+      });
+    }
+
+    function _renderAllModels(data) {
+      var preds = data.predictions || {};
+      var h = '<div class="pw-drivers-title"><span>🔀 多模型预测对比</span><span style="font-size:.76rem;color:var(--color-text-secondary);">阈值 τ = ' + data.threshold.toFixed(4) + '</span></div>' +
+        '<table class="wb-table"><thead><tr><th>模型</th><th class="num">预测概率</th><th style="text-align:center">判定</th></tr></thead><tbody>';
+      Object.keys(preds).forEach(function(mn) {
+        var p = preds[mn];
+        var tag = mn === data.primary_model ? '<span class="pw-prim-tag">PRIMARY</span>' : '';
+        var lbl = p.label === 1 ? '<span style="color:#dc2626;font-weight:700">+ 阳性</span>' : '<span style="color:#059669;font-weight:700">− 阴性</span>';
+        h += '<tr class="' + (mn === data.primary_model ? 'primary' : '') + '"><td>' + (p.display || mn) + ' ' + tag + '</td><td class="num">' + (p.prob * 100).toFixed(1) + '%</td><td style="text-align:center">' + lbl + '</td></tr>';
+      });
+      h += '</tbody></table>';
+      if (data.consensus) {
+        var cs = data.consensus;
+        var text = cs.verdict === 'unanimous' ? '✅ 全部模型一致判定' : cs.verdict === 'majority' ? '⚠ 多数模型一致' : '❓ 模型存在分歧，建议结合临床复核';
+        h += '<div class="pw-verdict ' + cs.verdict + '">' + text + '（阳性投票 ' + cs.positive_votes + '/' + cs.total + '）</div>';
+      }
+      return h;
+    }
+
+    function _renderDrivers(drivers) {
+      var el = document.getElementById('pw-drivers-chart');
+      if (!el || typeof echarts === 'undefined') return;
+      if (_DRIVER_CHART) _DRIVER_CHART.dispose();
+      var chart = echarts.init(el);
+      _DRIVER_CHART = chart;
+      var rows = drivers.map(function(d) { return { name: d.feature, value: Math.abs(d.contribution), raw: d }; });
+      rows.sort(function(a, b) { return a.value - b.value; });
+      chart.setOption({
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.92)', borderWidth: 0, textStyle: { color: '#fff', fontSize: 12 },
+          formatter: function(p) {
+            var r = p.data.raw;
+            return '<strong>' + r.feature + '</strong><br>log-odds 贡献: ' + (r.contribution > 0 ? '+' : '') + r.contribution.toFixed(4) + '<br>' + (r.contribution > 0 ? '🔴 增加 ROP 风险' : '🔵 降低 ROP 风险');
+          }
+        },
+        grid: { left: 138, right: 44, top: 8, bottom: 20 },
+        xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed', color: '#e2e8f0' } }, axisLabel: { color: '#64748b', fontSize: 10, formatter: function(v) { return v.toFixed(2); } } },
+        yAxis: { type: 'category', data: rows.map(function(r) { return r.name; }), axisLine: { lineStyle: { color: '#cbd5e1' } }, axisLabel: { color: '#334155', fontSize: 11, fontWeight: 500 } },
+        series: [{
+          type: 'bar', barMaxWidth: 18,
+          data: rows.map(function(r) {
+            return {
+              value: r.value, raw: r.raw,
+              itemStyle: {
+                color: r.raw.contribution > 0
+                  ? new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#f87171' }, { offset: 1, color: '#dc2626' }])
+                  : new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: '#60a5fa' }, { offset: 1, color: '#2563eb' }]),
+                borderRadius: [0, 5, 5, 0]
+              }
+            };
+          }),
+          label: { show: true, position: 'right', fontSize: 11, fontWeight: 600, color: '#334155', formatter: function(p) { var c = p.data.raw.contribution; return (c > 0 ? '+' : '') + c.toFixed(2); } }
+        }]
+      });
+    }
+
+    function _clearForm(keepBanner) {
+      _LIVE_VALUES = {};
+      _HAS_PREDICTED = false;
+      document.querySelectorAll('#pw-form input[type="number"], #pw-form select').forEach(function(el) { el.value = ''; el.classList.remove('has-val'); });
+      _IMPUTED_SET = new Set();
+      if (!keepBanner) {
+        document.getElementById('sample-banner').classList.remove('show');
+        var impEl = document.getElementById('imputed-notice');
+        impEl.textContent = ''; impEl.classList.remove('show');
+        document.getElementById('pw-results').innerHTML = '<div class="pw-empty-hint"><span class="pw-empty-icon">🩺</span>点击上方任意「虚拟教学病例」一键试算，<br>或在左侧输入临床参数后点击「立即预测」</div>';
+      }
+    }
+
+    window.addEventListener('resize', function() {
+      if (_GAUGE_CHART) _GAUGE_CHART.resize();
+      if (_DRIVER_CHART) _DRIVER_CHART.resize();
+    });
+    document.querySelector('.nav-toggle').addEventListener('click', function() {
+      document.querySelector('.site-nav').classList.toggle('active');
+    });
+    document.addEventListener('DOMContentLoaded', _init);
+  </script>
+</body>
+</html>
